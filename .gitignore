@@ -1,0 +1,15 @@
+# Gemini CLI specific files
+.gemini/
+
+# Project specific files
+eclipse-dates.txt
+
+# Generated files
+# Since index.html is the final output and intended to be the "serverless" file,
+# it's usually tracked. However, if it were truly a build artifact from a more
+# complex process, it might be ignored. For this simple case, we'll assume it's tracked.
+# If there were other temporary or build directories, they would go here.
+# For example:
+# node_modules/
+# dist/
+# build/

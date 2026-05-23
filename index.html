@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Event Schedule</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #0056b3;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .search-container input[type="text"] {
+            padding: 10px;
+            width: 70%;
+            max-width: 400px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .schedule {
+            list-style: none;
+            padding: 0;
+        }
+
+        .schedule-item {
+            background-color: #e9ecef;
+            border: 1px solid #dee2e6;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .schedule-item.talk {
+            background-color: #fff;
+            border-left: 5px solid #007bff;
+        }
+
+        .schedule-item.lunch {
+            background-color: #ffeeba;
+            border-left: 5px solid #ffc107;
+        }
+
+        .time {
+            font-weight: bold;
+            color: #0056b3;
+            flex-shrink: 0;
+            width: 120px;
+            font-size: 1.1em;
+        }
+
+        .details {
+            flex-grow: 1;
+        }
+
+        .details h2 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            color: #007bff;
+            font-size: 1.3em;
+        }
+
+        .details .speakers, .details .category {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .details .category span {
+            display: inline-block;
+            background-color: #007bff;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-right: 5px;
+            margin-bottom: 3px;
+        }
+        .details .category.lunch-category span {
+            background-color: #ffc107;
+        }
+
+        .details p {
+            line-height: 1.5;
+            margin-bottom: 0;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tech Talks Event Schedule</h1>
+
+        <div class="search-container">
+            <input type="text" id="categorySearch" placeholder="Search by category (e.g., AI, Web Dev)">
+        </div>
+
+        <ul class="schedule" id="scheduleList">
+            <!-- Schedule items will be populated here by JavaScript -->
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const talksData = [
+                {
+                    title: "Opening Keynote: The Future of AI",
+                    speakers: ["Dr. Ava Sharma"],
+                    category: ["AI", "Keynote", "Future Tech"],
+                    duration: 60,
+                    description: "An insightful look into the advancements and ethical considerations shaping the future of artificial intelligence."
+                },
+                {
+                    title: "Deep Dive into Modern JavaScript Frameworks",
+                    speakers: ["Ben Carter", "Chloe Davis"],
+                    category: ["Web Development", "Frontend", "JavaScript"],
+                    duration: 60,
+                    description: "Explore the latest features and best practices in popular JavaScript frameworks like React, Vue, and Angular."
+                },
+                {
+                    title: "Containerization with Docker and Kubernetes",
+                    speakers: ["David Lee"],
+                    category: ["DevOps", "Cloud", "Containers"],
+                    duration: 60,
+                    description: "Learn how to efficiently deploy and scale your applications using Docker and Kubernetes."
+                },
+                {
+                    title: "Building Resilient Microservices with Node.js",
+                    speakers: ["Emily White"],
+                    category: ["Backend", "Node.js", "Microservices"],
+                    duration: 60,
+                    description: "Best practices for designing, developing, and operating robust microservices architectures using Node.js."
+                },
+                {
+                    title: "Data Visualization: Telling Stories with Data",
+                    speakers: ["Frank Green"],
+                    category: ["Data Science", "UI/UX", "Analytics"],
+                    duration: 60,
+                    description: "Master the art of transforming complex data into compelling visual stories that drive insights."
+                },
+                {
+                    title: "Cybersecurity Essentials for Developers",
+                    speakers: ["Grace Hall", "Henry King"],
+                    category: ["Security", "Best Practices", "Development"],
+                    duration: 60,
+                    description: "A practical guide to integrating security measures throughout the software development lifecycle."
+                }
+            ];
+
+            const eventStartTime = new Date();
+            eventStartTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+            const scheduleList = document.getElementById('scheduleList');
+            const categorySearchInput = document.getElementById('categorySearch');
+
+            let currentSchedule = [];
+
+            function formatTime(date) {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function generateSchedule() {
+                let currentTime = new Date(eventStartTime);
+                let scheduleItems = [];
+
+                talksData.forEach((talk, index) => {
+                    // Add Talk
+                    const talkStart = new Date(currentTime);
+                    const talkEnd = new Date(currentTime.getTime() + talk.duration * 60 * 1000);
+                    scheduleItems.push({
+                        type: 'talk',
+                        item: talk,
+                        startTime: talkStart,
+                        endTime: talkEnd
+                    });
+                    currentTime = talkEnd;
+
+                    // Add Transition or Lunch
+                    if (index < talksData.length - 1) { // If not the last talk
+                        if (index === 2) { // After 3rd talk (index 2), add lunch
+                            const lunchStart = new Date(currentTime);
+                            const lunchEnd = new Date(currentTime.getTime() + 60 * 60 * 1000); // 1 hour lunch
+                            scheduleItems.push({
+                                type: 'lunch',
+                                title: 'Lunch Break',
+                                description: 'Enjoy your meal and network with fellow attendees!',
+                                startTime: lunchStart,
+                                endTime: lunchEnd
+                            });
+                            currentTime = lunchEnd;
+                        } else { // Add 10 min transition
+                            const transitionStart = new Date(currentTime);
+                            const transitionEnd = new Date(currentTime.getTime() + 10 * 60 * 1000);
+                            scheduleItems.push({
+                                type: 'transition',
+                                startTime: transitionStart,
+                                endTime: transitionEnd
+                            });
+                            currentTime = transitionEnd;
+                        }
+                    }
+                });
+                return scheduleItems;
+            }
+
+            function renderSchedule(filterCategory = '') {
+                scheduleList.innerHTML = ''; // Clear previous schedule
+
+                currentSchedule.forEach(scheduleItem => {
+                    const listItem = document.createElement('li');
+                    listItem.classList.add('schedule-item');
+
+                    const timeDiv = document.createElement('div');
+                    timeDiv.classList.add('time');
+                    timeDiv.textContent = `${formatTime(scheduleItem.startTime)} - ${formatTime(scheduleItem.endTime)}`;
+                    listItem.appendChild(timeDiv);
+
+                    const detailsDiv = document.createElement('div');
+                    detailsDiv.classList.add('details');
+
+                    if (scheduleItem.type === 'talk') {
+                        listItem.classList.add('talk');
+                        const talk = scheduleItem.item;
+
+                        const title = document.createElement('h2');
+                        title.textContent = talk.title;
+                        detailsDiv.appendChild(title);
+
+                        const speakers = document.createElement('div');
+                        speakers.classList.add('speakers');
+                        speakers.textContent = `Speakers: ${talk.speakers.join(', ')}`;
+                        detailsDiv.appendChild(speakers);
+
+                        const category = document.createElement('div');
+                        category.classList.add('category');
+                        talk.category.forEach(cat => {
+                            const span = document.createElement('span');
+                            span.textContent = cat;
+                            category.appendChild(span);
+                        });
+                        detailsDiv.appendChild(category);
+
+                        const description = document.createElement('p');
+                        description.textContent = talk.description;
+                        detailsDiv.appendChild(description);
+
+                        // Filter logic
+                        const matchesCategory = filterCategory === '' ||
+                                                talk.category.some(cat => cat.toLowerCase().includes(filterCategory.toLowerCase()));
+                        if (!matchesCategory) {
+                            listItem.classList.add('hidden');
+                        }
+
+                    } else if (scheduleItem.type === 'lunch') {
+                        listItem.classList.add('lunch');
+                        const title = document.createElement('h2');
+                        title.textContent = scheduleItem.title;
+                        detailsDiv.appendChild(title);
+
+                        const category = document.createElement('div');
+                        category.classList.add('category', 'lunch-category');
+                        const span = document.createElement('span');
+                        span.textContent = 'Break';
+                        category.appendChild(span);
+                        detailsDiv.appendChild(category);
+
+                        const description = document.createElement('p');
+                        description.textContent = scheduleItem.description;
+                        detailsDiv.appendChild(description);
+
+                        // Lunch is always visible unless specific talk category is searched
+                        if (filterCategory !== '' && !'break'.includes(filterCategory.toLowerCase())) {
+                            listItem.classList.add('hidden');
+                        }
+
+                    } else if (scheduleItem.type === 'transition') {
+                        // Transitions are visually subtle, perhaps just time gaps or less prominent
+                        // For now, I'll make them hidden unless the user specifically asks to show them
+                        // Or I can just not render them, which is cleaner
+                        // For this implementation, I will just not render them explicitly as separate list items
+                        // The time gaps will naturally be formed by the start/end times of talks/lunch.
+                        return; // Skip rendering transition items explicitly
+                    }
+
+                    listItem.appendChild(detailsDiv);
+                    scheduleList.appendChild(listItem);
+                });
+            }
+
+            // Initial schedule generation and rendering
+            currentSchedule = generateSchedule();
+            renderSchedule();
+
+            // Search functionality
+            categorySearchInput.addEventListener('keyup', (event) => {
+                renderSchedule(event.target.value);
+            });
+        });
+    </script>
+</body>
+</html>
